@@ -12,7 +12,13 @@ jobs:
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          AUTH_HEADER="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)"
+          git -c "http.https://github.com/.extraheader=${AUTH_HEADER}" clone --depth=1 --no-checkout "https://github.com/${GITHUB_REPOSITORY}.git" .
+          git -c "http.https://github.com/.extraheader=${AUTH_HEADER}" fetch --depth=1 origin "${GITHUB_SHA}" || git -c "http.https://github.com/.extraheader=${AUTH_HEADER}" fetch --depth=1 origin "${GITHUB_REF}"
+          git checkout --detach FETCH_HEAD
 
       - name: Set up JDK 21
         uses: actions/setup-java@v4
